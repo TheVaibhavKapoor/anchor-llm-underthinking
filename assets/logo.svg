@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 160" role="img" aria-label="Anchor logo">
+  <defs>
+    <linearGradient id="a" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5FD3C4"/>
+      <stop offset="1" stop-color="#2A9D8F"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="144" height="144" rx="36" fill="#0E1B2E"/>
+  <!-- a wandering answer trace that settles onto the anchor -->
+  <path d="M22 46 C 34 30, 44 62, 56 44 S 70 30, 80 40" fill="none" stroke="#E76F51" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="80" cy="40" r="10" fill="none" stroke="url(#a)" stroke-width="7"/>
+  <line x1="80" y1="50" x2="80" y2="124" stroke="#3FB8A9" stroke-width="8" stroke-linecap="round"/>
+  <line x1="58" y1="66" x2="102" y2="66" stroke="#3FB8A9" stroke-width="8" stroke-linecap="round"/>
+  <path d="M42 98 C 46 120, 64 128, 80 128 C 96 128, 114 120, 118 98" fill="none" stroke="url(#a)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M36 104 L42 94 L50 104" fill="none" stroke="url(#a)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M110 104 L118 94 L124 104" fill="none" stroke="url(#a)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <text x="182" y="104" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="76" font-weight="800" fill="#0E1B2E" letter-spacing="-2">Anchor</text>
+  <text x="186" y="136" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#5B6478">do reasoning models drop the right answer?</text>
+</svg>
