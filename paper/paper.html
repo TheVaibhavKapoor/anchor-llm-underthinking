@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Vaibhav Kapoor" />
+  <title>Anchor: Can a Reasoning Model’s Own Abandoned Answers Fix Underthinking? A Pre-Registered Negative Result</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Anchor: Can a Reasoning Model’s Own Abandoned Answers
+Fix Underthinking? A Pre-Registered Negative Result</h1>
+<p class="author">Vaibhav Kapoor</p>
+<div class="abstract">
+<div class="abstract-title">Abstract</div>
+<p>Reasoning models are said to <em>underthink</em> hard problems: they
+abandon promising lines of thought too early and keep switching. Wrong
+answers come with far more switching [1]. A natural training-free fix is
+to treat the answers a model held <em>during</em> its reasoning as
+votes, like self-consistency [2] inside a single trace, so that a late
+wrong switch cannot override an earlier good answer. We pre-registered
+three hypotheses and tested them on 8,480 public reasoning traces from
+four small open models (Qwen3-0.6B, 1.7B, 4B and
+DeepSeek-R1-Distill-Qwen-1.5B) on GSM8K, MATH-500 and AIME, with the
+model’s answer probed every ~128 thinking tokens. <strong>H1 holds for
+answer switching:</strong> on hard problems, traces that end wrong
+switch answers 2–2.6× as often as traces that end correct (AUC
+0.70–0.82). The hesitation-word rate separates them only for R1-Distill.
+<strong>H2 and H3 fail clearly.</strong> Every trajectory vote is
+<em>less</em> accurate than simply taking the final answer, by 4–12
+points on hard problems. A cross-validated gate that votes only on
+high-churn traces still costs 0.2–0.9 points overall. The reason is
+lopsided: across all problems, 66–76% of traces hold a wrong answer at
+some probe and then <em>recover</em>, while only 2–6% hold the right
+answer and then abandon it. In small models, changing the answer is
+mostly how reasoning reaches the right answer, not how it loses it. As
+an exploratory follow-up, churn is a useful label-free warning sign of a
+wrong answer, but it adds almost nothing beyond trace length (ΔAUC ≤
+0.008), which alone reaches AUC 0.84–0.88. We release all code, tests,
+the pre-registration and a Colab notebook.</p>
+</div>
+</header>
+<h1 id="problem-statement">1. Problem statement</h1>
+<p>A reasoning model writes a long chain of thought before answering. On
+hard problems, Wang et al. [1] found that o1-like models often take up a
+line of reasoning, drop it before it pays off, and jump to another.
+Their wrong answers contain 418% more thought switches and 225% more
+tokens than their correct ones. They call this
+<strong>underthinking</strong>. Su et al. [5] report the matching
+picture for length: models underthink hard questions, and extra
+reasoning sometimes turns a correct answer into a wrong one.</p>
+<p>If a model really does hold the right answer and then throw it away,
+the information needed to recover it is already in the trace. That
+suggests a cheap fix that needs no training, no new samples and no
+control of decoding: <strong>look at every answer the model held along
+the way, not just the last one.</strong> We call this idea
+<em>Anchor</em>. The model can explore freely, but a good answer it held
+for a long time keeps its vote.</p>
+<p>The question is whether this works in practice, and the answer
+matters for anyone serving small reasoning models: if it works, it is
+free accuracy.</p>
+<h1 id="hypotheses-pre-registered">2. Hypotheses (pre-registered)</h1>
+<p>We wrote <code>paper/PREREGISTRATION.md</code> before running any
+answer-selection analysis. <em>Hard</em> problems are MATH level 5 and
+AIME; <em>easy</em> problems are GSM8K and MATH levels 1–2.</p>
+<ul>
+<li><strong>H1 (measurement).</strong> On hard problems, traces that end
+wrong have more answer switches and a higher hesitation rate than traces
+that end correct.</li>
+<li><strong>H2 (method).</strong> On hard problems, a time-weighted vote
+over the answers held during reasoning is more accurate than the final
+answer.</li>
+<li><strong>H3 (deployable rule).</strong> Voting only when a trace has
+at least <em>c</em> answer switches, with <em>c</em> chosen by grouped
+cross-validation, raises held-out accuracy on all problems without
+lowering easy-problem accuracy by more than 0.5 points.</li>
+</ul>
+<p>Everything in §5.4–5.5 was added after we saw the results and is
+labelled <strong>exploratory</strong>.</p>
+<h1 id="related-work">3. Related work</h1>
+<p>We review five papers in detail in
+<code>literature/README.md</code>.</p>
+<ol type="1">
+<li><strong>Underthinking</strong> (Wang et al. [1]). Defines
+underthinking and the thought-switching penalty (TIP), a decoding-time
+fix that discourages switch words such as “Alternatively”. It counts
+switches by keywords and uses 32B+ models. We measure switching at the
+level of <em>answers</em>, in small models.</li>
+<li><strong>Self-consistency</strong> (Wang et al. [2]). Sample many
+reasoning paths and take the majority answer. Anchor moves this vote
+<em>inside one trace</em>, which costs nothing, but the votes are not
+independent.</li>
+<li><strong>Compute-optimal test-time scaling</strong> (Snell et
+al. [3]). The best use of extra compute depends on difficulty. Our gated
+rule (H3) uses answer churn as a free difficulty signal.</li>
+<li><strong>s1 / budget forcing</strong> (Muennighoff et al. [4]).
+Appending “Wait” makes the model reconsider, and this often helps. That
+is the opposite view from underthinking, and our data favour it for
+small models.</li>
+<li><strong>Between underthinking and overthinking</strong> (Su et
+al. [5]). Length and correctness are related non-monotonically, and
+extra reasoning can lose a correct answer. We track the answer over time
+<em>inside</em> the trace, not just total length.</li>
+</ol>
+<p>Our traces come from Liu’s “Settled but Still Thinking” study [6],
+which also reports late correct-to-wrong flips. In our companion study,
+Enough [7], we used the same traces to study the opposite problem,
+overthinking.</p>
+<h1 id="method">4. Method</h1>
+<h2 id="data">4.1 Data</h2>
+<p>We use the 8,480 probed traces released by Liu [6] (commit
+<code>021b621</code>): four models × (500 GSM8K + 500 MATH-500 + 60 AIME
+2024/2025 problems) × 2 samples. During generation, the model’s current
+answer was forced out roughly every 128 thinking tokens by appending a
+<code>\boxed{</code> probe. We grade every probe with
+<code>math-verify</code> plus string normalisation, and group probed
+answers into equivalence classes within each trace. Data is downloaded
+at run time and not redistributed.</p>
+<h2 id="signals">4.2 Signals</h2>
+<ul>
+<li><strong>Answer switches</strong>: how many times the probed answer
+class changes along the trace (probes with no extractable answer are
+skipped).</li>
+<li><strong>Hesitation rate</strong>: hesitation markers (“wait”, “hmm”,
+“alternatively”, …) per 1,000 thinking tokens.</li>
+</ul>
+<h2 id="answer-selectors">4.3 Answer selectors</h2>
+<p>For each trace, a selector picks one probe, and that probe’s answer
+is graded. Ties break toward the most recent class.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Selector</th>
+<th>Picks the answer class that…</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>final</code></td>
+<td>the model ended with (the natural answer, or the forced answer at
+the token limit)</td>
+</tr>
+<tr class="even">
+<td><code>vote_count</code></td>
+<td>appeared at the most probes</td>
+</tr>
+<tr class="odd">
+<td><code>vote_time</code></td>
+<td>was held for the most thinking tokens</td>
+</tr>
+<tr class="even">
+<td><code>vote_conf</code></td>
+<td>has the largest sum of probe probabilities</td>
+</tr>
+<tr class="odd">
+<td><code>longest_run</code></td>
+<td>was held for the longest unbroken stretch</td>
+</tr>
+<tr class="even">
+<td><code>gated(c)</code></td>
+<td><code>vote_time</code> if switches ≥ <em>c</em>, else
+<code>final</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="statistics">4.4 Statistics</h2>
+<p>All confidence intervals are 95% percentile intervals from 2,000
+bootstrap resamples <strong>of problems</strong> (both samples of a
+problem move together). H2 uses paired differences. For H3, <em>c</em>
+is chosen on four folds to maximise accuracy and evaluated on the fifth,
+with folds grouped by problem. The pre-registration did not fix the
+search range for <em>c</em>; we used 1–15 before seeing any results.
+Everything runs on a CPU in about a minute after grading is cached.</p>
+<h1 id="results">5. Results</h1>
+<h2
+id="h1-wrong-traces-switch-much-more-supported-for-switches-not-for-hesitation">5.1
+H1: wrong traces switch much more (supported for switches, not for
+hesitation)</h2>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>wrong / hard</th>
+<th>mean switches (correct → wrong)</th>
+<th>difference [95% CI]</th>
+<th>AUC</th>
+<th>hesitation-rate diff [95% CI]</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Qwen3-0.6B</td>
+<td>245 / 388</td>
+<td>5.3 → 11.3</td>
+<td>+6.0 [4.3, 7.6]</td>
+<td>0.70</td>
+<td>+0.27 [−0.24, 0.75]</td>
+</tr>
+<tr class="even">
+<td>Qwen3-1.7B</td>
+<td>158 / 388</td>
+<td>6.3 → 14.3</td>
+<td>+8.0 [5.7, 10.3]</td>
+<td>0.74</td>
+<td>−0.03 [−0.63, 0.57]</td>
+</tr>
+<tr class="odd">
+<td>Qwen3-4B</td>
+<td>98 / 388</td>
+<td>6.1 → 14.5</td>
+<td>+8.4 [5.5, 11.3]</td>
+<td>0.72</td>
+<td>−0.52 [−1.19, 0.19]</td>
+</tr>
+<tr class="even">
+<td>R1-Distill-1.5B</td>
+<td>178 / 388</td>
+<td>6.2 → 16.2</td>
+<td>+10.1 [8.1, 11.9]</td>
+<td>0.82</td>
+<td>+2.59 [1.71, 3.53]</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="figures/fig1_switches.png"
+alt="Answer switches on hard problems. Wrong traces (coral) have a long tail of switching." />
+<figcaption aria-hidden="true">Answer switches on hard problems. Wrong
+traces (coral) have a long tail of switching.</figcaption>
+</figure>
+<p>Wang et al.’s finding carries over to small models when measured on
+answers: wrong traces switch 2–2.6× as often. Hesitation <em>words</em>
+per token do not separate wrong from correct in any Qwen3 model; only
+R1-Distill shows the effect. H1 is therefore supported for switches and
+not supported for hesitation rate, except in R1-Distill.</p>
+<h2 id="h2-voting-over-the-trajectory-hurts-not-supported">5.2 H2:
+voting over the trajectory hurts (not supported)</h2>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>final answer acc. (hard)</th>
+<th>vote (count)</th>
+<th>vote (time)</th>
+<th>vote (confidence)</th>
+<th>longest run</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Qwen3-0.6B</td>
+<td>36.9%</td>
+<td>−9.3 [−12.9, −5.7]</td>
+<td>−9.5 [−13.1, −5.9]</td>
+<td>−5.2 [−8.5, −2.1]</td>
+<td>−8.2 [−11.9, −4.4]</td>
+</tr>
+<tr class="even">
+<td>Qwen3-1.7B</td>
+<td>59.3%</td>
+<td>−6.7 [−9.5, −3.9]</td>
+<td>−6.7 [−9.5, −3.9]</td>
+<td>−5.9 [−8.8, −3.4]</td>
+<td>−5.9 [−8.8, −3.4]</td>
+</tr>
+<tr class="odd">
+<td>Qwen3-4B</td>
+<td>74.7%</td>
+<td>−10.3 [−13.9, −6.7]</td>
+<td>−11.6 [−15.5, −8.0]</td>
+<td>−4.6 [−7.7, −1.8]</td>
+<td>−7.7 [−11.1, −4.9]</td>
+</tr>
+<tr class="even">
+<td>R1-Distill-1.5B</td>
+<td>54.1%</td>
+<td>−8.2 [−12.1, −4.6]</td>
+<td>−8.8 [−12.6, −4.9]</td>
+<td>−4.1 [−7.2, −1.3]</td>
+<td>−7.7 [−11.3, −4.1]</td>
+</tr>
+</tbody>
+</table>
+<p>Values are accuracy differences from the final answer, in points [95%
+CI].</p>
+<figure>
+<img src="figures/fig2_voting.png"
+alt="Every trajectory selector is less accurate than the final answer on hard problems, for every model." />
+<figcaption aria-hidden="true">Every trajectory selector is less
+accurate than the final answer on hard problems, for every
+model.</figcaption>
+</figure>
+<p>All 16 comparisons are negative, and every confidence interval
+excludes zero. The pre-registered selector, <code>vote_time</code>,
+loses 6.7–11.6 points. Over all problems the picture is the same:
+<code>vote_time</code> scores 63.2%, 82.5%, 87.8% and 76.7% against
+71.7%, 86.4%, 92.0% and 82.1% for the final answer.</p>
+<h2 id="h3-gating-by-churn-does-not-rescue-it-not-supported">5.3 H3:
+gating by churn does not rescue it (not supported)</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th><em>c</em> chosen per fold</th>
+<th>all problems</th>
+<th>easy</th>
+<th>hard</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Qwen3-0.6B</td>
+<td>15, 15, 15, 15, 15</td>
+<td>−0.4 [−0.8, −0.1]</td>
+<td>−0.2 [−0.6, 0.0]</td>
+<td>−0.5 [−2.1, +0.8]</td>
+</tr>
+<tr class="even">
+<td>Qwen3-1.7B</td>
+<td>15, 15, 15, 14, 15</td>
+<td>−0.6 [−1.0, −0.2]</td>
+<td>0.0 [−0.3, +0.3]</td>
+<td>−1.8 [−3.4, −0.5]</td>
+</tr>
+<tr class="odd">
+<td>Qwen3-4B</td>
+<td>15, 15, 15, 15, 15</td>
+<td>−0.9 [−1.4, −0.4]</td>
+<td>−0.2 [−0.4, 0.0]</td>
+<td>−3.1 [−5.2, −1.3]</td>
+</tr>
+<tr class="even">
+<td>R1-Distill-1.5B</td>
+<td>15, 15, 15, 15, 15</td>
+<td>−0.2 [−0.6, +0.2]</td>
+<td>−0.2 [−0.5, +0.2]</td>
+<td>−0.3 [−1.5, +1.0]</td>
+</tr>
+</tbody>
+</table>
+<p>Cross-validation pushes <em>c</em> to the top of its range, which
+means “vote as rarely as possible”. Even then, held-out accuracy falls.
+The easy-problem guard holds (no loss larger than 0.5 points), but the
+main claim, a gain over the final answer, fails for all four models. Had
+the range included “never vote”, the rule would simply have turned
+itself off.</p>
+<h2
+id="why-it-fails-models-recover-far-more-often-than-they-abandon-exploratory">5.4
+Why it fails: models recover far more often than they abandon
+(exploratory)</h2>
+<p>How often does a trace hold the right answer at some probe and end
+wrong (“abandoned”)? How often does it hold a wrong answer and end right
+(“recovered”)?</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>recovered (GSM8K / MATH L5 / AIME)</th>
+<th>abandoned (GSM8K / MATH L5 / AIME)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Qwen3-0.6B</td>
+<td>73.7% / 48.5% / 10.8%</td>
+<td>4.0% / 11.6% / 2.5%</td>
+</tr>
+<tr class="even">
+<td>Qwen3-1.7B</td>
+<td>81.3% / 71.6% / 28.3%</td>
+<td>3.0% / 2.2% / 1.7%</td>
+</tr>
+<tr class="odd">
+<td>Qwen3-4B</td>
+<td>73.1% / 77.2% / 51.7%</td>
+<td>1.9% / 2.6% / 3.3%</td>
+</tr>
+<tr class="even">
+<td>R1-Distill-1.5B</td>
+<td>76.0% / 64.2% / 25.8%</td>
+<td>5.3% / 7.8% / 3.3%</td>
+</tr>
+</tbody>
+</table>
+<p>Pooled over all problems, recovery is 12–43 times as common as
+abandonment (65.7% vs 5.6% for Qwen3-0.6B, 76.0% vs 2.6% for 1.7B, 72.5%
+vs 1.7% for 4B, 71.3% vs 5.0% for R1-Distill). Even in the worst cell,
+Qwen3-0.6B on MATH level 5, recovery is 4 times as common. Early probes
+catch the model mid-computation: it gives a provisional or guessed
+answer, then works toward the right one. A vote over the trajectory
+counts those early guesses, so it drags a correct final answer back
+toward a wrong early one far more often than it rescues an abandoned
+correct one. The upper bound confirms how little room there is: picking
+<em>any</em> correct probe would add at most 12 points over the final
+answer, and mostly under 6 (Table 4 in <code>results/tables.md</code>),
+and an oracle is needed to find it.</p>
+<p>So the underthinking pattern (wrong traces switch a lot) is real, but
+the reverse inference fails. Switching does not mean the model
+<em>had</em> the answer and lost it. Mostly it means the model never
+found it.</p>
+<h2
+id="switching-as-a-warning-sign-and-why-length-is-enough-exploratory">5.5
+Switching as a warning sign, and why length is enough (exploratory)</h2>
+<p>If churn marks traces that never found the answer, it might still be
+useful for <em>abstention</em>: flag the answer as unreliable. We
+compared three label-free signals for predicting a wrong final answer
+over all problems:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>AUC: length</th>
+<th>AUC: switches</th>
+<th>AUC: low final confidence</th>
+<th>CV AUC: length + switches</th>
+<th>Δ vs length alone [95% CI]</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Qwen3-0.6B</td>
+<td>0.840</td>
+<td>0.737</td>
+<td>0.745</td>
+<td>0.839</td>
+<td>+0.001 [−0.001, +0.003]</td>
+</tr>
+<tr class="even">
+<td>Qwen3-1.7B</td>
+<td>0.883</td>
+<td>0.812</td>
+<td>0.755</td>
+<td>0.884</td>
+<td>+0.005 [−0.002, +0.012]</td>
+</tr>
+<tr class="odd">
+<td>Qwen3-4B</td>
+<td>0.875</td>
+<td>0.765</td>
+<td>0.681</td>
+<td>0.873</td>
+<td>+0.001 [−0.007, +0.010]</td>
+</tr>
+<tr class="even">
+<td>R1-Distill-1.5B</td>
+<td>0.881</td>
+<td>0.828</td>
+<td>0.720</td>
+<td>0.887</td>
+<td>+0.008 [+0.001, +0.015]</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="figures/fig3_flags.png"
+alt="How well each label-free signal flags a wrong final answer. Plain trace length is the strongest; adding switches barely helps." />
+<figcaption aria-hidden="true">How well each label-free signal flags a
+wrong final answer. Plain trace length is the strongest; adding switches
+barely helps.</figcaption>
+</figure>
+<p>Switching is a better warning sign than the model’s own final-answer
+confidence. But <strong>simple trace length is better still</strong>,
+and a cross-validated logistic model that adds switches to length gains
+at most 0.008 AUC (significant only for R1-Distill). Abstaining on the
+10% longest traces would catch 30–59% of all errors. In these traces,
+churn is largely a proxy for length.</p>
+<h1 id="discussion">6. Discussion</h1>
+<p><strong>What we learned.</strong> In small open reasoning models, the
+final answer is already the best label-free choice among the answers in
+a trace. The underthinking signature is easy to reproduce, but it does
+not point to recoverable answers. This fits s1’s view [4] that
+reconsidering usually helps. It also suggests that keyword-level fixes
+such as TIP [1] should be checked carefully on small models: if most
+switches are recoveries, penalising them may cost accuracy.</p>
+<p><strong>What would change the conclusion.</strong> (i) Larger models,
+whose early answers may more often be right. (ii) Probes placed at the
+end of each “thought” rather than every 128 tokens, so that votes count
+finished attempts and not partial computations. (iii) Voting across
+several samples <em>and</em> their trajectories, which mixes independent
+evidence with within-trace evidence. All three are open, and the code
+supports them.</p>
+<p><strong>Practical advice.</strong> Do not vote over a single trace’s
+intermediate answers. If you need a cheap “this answer may be wrong”
+flag for a small reasoning model, use thinking length first. Answer
+churn is a reasonable second signal, but expect it to add little.</p>
+<h1 id="limitations">7. Limitations</h1>
+<ul>
+<li>Two samples per problem, four small models (0.6B–4B), and math only.
+AIME has just 60 problems, so its numbers are noisy.</li>
+<li>Probing every ~128 tokens is coarse and may catch half-finished
+calculations. That cost is part of why voting fails, and a different
+probe schedule might behave differently.</li>
+<li>The <em>c</em> range for H3 (1–15) was not written in the
+pre-registration. We chose it before seeing results, and the conclusion
+does not depend on it.</li>
+<li>Section 5.4–5.5 analyses are post hoc. The length-versus-switches
+comparison is in-sample for single signals and cross-validated only for
+the combined model.</li>
+<li>Probes were inserted during generation by the data’s authors.
+Forcing an answer might itself change later reasoning, which we cannot
+separate here.</li>
+</ul>
+<h1 id="conclusion">8. Conclusion</h1>
+<p>We tested a simple, appealing fix for underthinking, letting a
+model’s earlier answers vote, and pre-registered the test. It fails
+clearly and consistently: the final answer beats every trajectory vote
+by 4–12 points on hard problems, and a churn gate cannot recover a gain.
+The underlying reason is a measurement worth keeping: small reasoning
+models revise wrong answers into right ones 12–43 times as often as they
+abandon right ones. Answer churn is a real symptom of a failing trace,
+but plain length is as good a symptom. Negative results like this one
+are cheap to miss and expensive to rediscover, so we release everything
+needed to check them.</p>
+<h1 id="references">References</h1>
+<p>[1] Y. Wang et al. <em>Thoughts Are All Over the Place: On the
+Underthinking of o1-Like LLMs.</em> arXiv:2501.18585, 2025.</p>
+<p>[2] X. Wang et al. <em>Self-Consistency Improves Chain of Thought
+Reasoning in Language Models.</em> ICLR 2023. arXiv:2203.11171.</p>
+<p>[3] C. Snell, J. Lee, K. Xu, A. Kumar. <em>Scaling LLM Test-Time
+Compute Optimally can be More Effective than Scaling Model
+Parameters.</em> arXiv:2408.03314, 2024.</p>
+<p>[4] N. Muennighoff et al. <em>s1: Simple test-time scaling.</em>
+arXiv:2501.19393, 2025.</p>
+<p>[5] J. Su, J. Healey, P. Nakov, C. Cardie. <em>Between Underthinking
+and Overthinking: An Empirical Study of Reasoning Length and correctness
+in LLMs.</em> arXiv:2505.00127, 2025.</p>
+<p>[6] X. Liu. <em>Settled but Still Thinking</em> (reasoning traces of
+small LRMs). github.com/bob0612/small-lrm-overthinking, 2026.</p>
+<p>[7] V. Kapoor. <em>Enough: How Much Do Small Reasoning Models
+Overthink, and Can a Churn-Adaptive Stopping Rule Fix It?</em>
+github.com/TheVaibhavKapoor/enough-llm-overthinking, 2026.</p>
+</body>
+</html>
