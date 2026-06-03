@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  :root { --ink:#0B1424; --teal:#2A9D8F; --teal2:#5FD3C4; --coral:#E76F51; --muted:#8A93A8; --line:#1E2A40; --card:#111D33; }
+  html,body { margin:0; width:1920px; height:1080px; overflow:hidden; background:var(--ink); }
+  body { font-family: Inter, sans-serif; color:#fff; }
+  .layer { position:absolute; inset:0; display:none; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+  .center { position:absolute; left:0; right:0; text-align:center; }
+  .grad { background:linear-gradient(90deg,var(--teal2),var(--teal)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .bad { color:var(--coral); }
+  .glow { position:absolute; width:1400px; height:1400px; left:260px; top:-220px; border-radius:50%;
+          background:radial-gradient(circle, rgba(42,157,143,0.12), rgba(11,20,36,0) 60%); }
+  .kicker { position:absolute; left:120px; top:70px; font-size:26px; letter-spacing:6px; font-weight:700; color:var(--teal2); }
+  .kicker span { color:var(--muted); font-weight:500; }
+  .h1 { font-size:72px; font-weight:800; letter-spacing:-2px; }
+  .cap { font-size:32px; color:var(--muted); }
+  .sub { position:absolute; left:160px; right:160px; bottom:52px; text-align:center; font-size:34px; line-height:46px;
+         color:#E6E9F2; font-weight:500; text-shadow:0 2px 12px rgba(0,0,0,.6); }
+  /* answer cards */
+  .acard { position:absolute; width:280px; height:150px; border-radius:22px; box-sizing:border-box; background:var(--card);
+           border:2px solid #34405C; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .acard .ans { font-family:"JetBrains Mono",monospace; font-size:38px; font-weight:700; }
+  .acard .tk { font-size:22px; color:var(--muted); margin-top:8px; }
+  .acard .mark { position:absolute; top:-22px; right:-14px; width:52px; height:52px; border-radius:50%; font-size:32px; font-weight:800;
+                 display:flex; align-items:center; justify-content:center; color:#0B1424; }
+  .track { position:absolute; height:40px; top:0; border-radius:8px; }
+  .seglab { position:absolute; font-size:26px; white-space:nowrap; transform:translateX(-50%); }
+  /* bars */
+  .vbar { position:absolute; width:110px; border-radius:12px 12px 4px 4px; }
+  .vval { position:absolute; width:110px; text-align:center; font-size:34px; font-weight:800; }
+  .mlab { position:absolute; width:300px; text-align:center; font-size:28px; color:var(--muted); }
+  .legend { position:absolute; font-size:26px; color:#cfd4e2; }
+  .legend i { display:inline-block; width:22px; height:22px; border-radius:6px; margin:0 10px -3px 28px; }
+  #logo { position:absolute; left:50%; transform:translateX(-50%); }
+  .pill { display:inline-block; padding:10px 26px; border-radius:30px; border:2px solid var(--coral); color:var(--coral); font-size:28px; font-weight:700; letter-spacing:1px; }
+</style></head>
+<body>
+<div class="glow"></div>
+
+<!-- ============ 1. PROBLEM ============ -->
+<div class="layer" id="problem">
+  <div class="kicker">01 &nbsp;THE PROBLEM</div>
+  <div class="center cap" id="p_cap" style="top:170px">Qwen3-1.7B · MATH-500 problem #293 (level 5) · its answer, probed every ~128 tokens</div>
+  <div id="cards"></div>
+  <div id="ptrack" style="position:absolute;left:160px;width:1600px;top:600px;height:40px"></div>
+  <div id="ptlabs"></div>
+  <div class="center h1" id="p_end" style="top:780px;font-size:64px">One bracket: &nbsp;<span class="mono grad">]</span> → <span class="mono bad">)</span>. &nbsp;Right answer gone.</div>
+</div>
+
+<!-- ============ 2. CONTEXT ============ -->
+<div class="layer" id="context">
+  <div class="kicker">02 &nbsp;THE CONTEXT</div>
+  <div id="c_a">
+    <div class="center h1" id="c_title" style="top:330px;font-size:110px"><span class="grad">Underthinking</span></div>
+    <div class="center" id="c_def" style="top:500px;font-size:44px;font-weight:600">dropping a line of thought before it pays off</div>
+    <div class="center cap" id="c_cite" style="top:600px">Wang et al., 2025: wrong answers from o1-like models have <b style="color:#fff">418% more</b> thought switches</div>
+  </div>
+  <div id="c_b">
+    <div class="center cap" style="top:150px">Mean answer switches per trace · hard problems (MATH level 5 + AIME) · 8,480 traces in total</div>
+    <div class="legend" style="top:215px;left:640px"><i style="background:var(--teal)"></i>final answer correct<i style="background:var(--coral)"></i>final answer wrong</div>
+    <div id="sbars"></div>
+    <div class="center h1" id="c_x2" style="top:830px;font-size:56px">wrong traces switch <span class="bad">2–2.6×</span> as often</div>
+  </div>
+</div>
+
+<!-- ============ 3. SOLUTION ============ -->
+<div class="layer" id="solution">
+  <div class="kicker">03 &nbsp;THE IDEA <span>· ANCHOR</span></div>
+  <div id="s_a">
+    <div id="logo" style="top:300px">
+      <svg width="820" height="193" viewBox="0 0 680 160"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5FD3C4"/><stop offset="1" stop-color="#2A9D8F"/></linearGradient></defs>
+        <rect x="8" y="8" width="144" height="144" rx="36" fill="#111D33" stroke="#1E2A40" stroke-width="3"/>
+        <path id="lw" d="M22 46 C 34 30, 44 62, 56 44 S 70 30, 80 40" fill="none" stroke="#E76F51" stroke-width="4" stroke-linecap="round"/>
+        <g id="la"><circle cx="80" cy="40" r="10" fill="none" stroke="url(#a)" stroke-width="7"/>
+        <line x1="80" y1="50" x2="80" y2="124" stroke="#3FB8A9" stroke-width="8" stroke-linecap="round"/>
+        <line x1="58" y1="66" x2="102" y2="66" stroke="#3FB8A9" stroke-width="8" stroke-linecap="round"/>
+        <path d="M42 98 C 46 120, 64 128, 80 128 C 96 128, 114 120, 118 98" fill="none" stroke="url(#a)" stroke-width="8" stroke-linecap="round"/>
+        <path d="M36 104 L42 94 L50 104" fill="none" stroke="url(#a)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M110 104 L118 94 L124 104" fill="none" stroke="url(#a)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <text x="182" y="112" font-family="Inter" font-size="86" font-weight="800" fill="#fff" letter-spacing="-2">Anchor</text></svg>
+    </div>
+    <div class="center" id="s_pre" style="top:560px"><span class="pill">HYPOTHESES WRITTEN DOWN BEFORE THE ANALYSIS</span></div>
+  </div>
+  <div id="s_b">
+    <div class="center cap" style="top:190px">Illustration · each answer votes with the thinking tokens it was held for</div>
+    <div id="vtrack" style="position:absolute;left:260px;width:1400px;top:420px;height:110px"></div>
+    <div id="vlabs"></div>
+    <div id="vres" style="position:absolute;left:260px;width:1400px;top:640px;font-size:44px;font-weight:700"></div>
+  </div>
+</div>
+
+<!-- ============ 4. RESULTS ============ -->
+<div class="layer" id="results">
+  <div class="kicker">04 &nbsp;THE RESULTS</div>
+  <div id="r_a">
+    <div class="center h1" id="r_fail" style="top:130px;font-size:84px">It <span class="bad">failed</span>.</div>
+    <div class="center cap" style="top:250px">Time-weighted vote minus final answer · hard problems · accuracy points, 95% CI</div>
+    <div id="nbars"></div>
+  </div>
+  <div id="r_b">
+    <div class="center cap" style="top:170px">Qwen3-1.7B · MATH-500 problem #125 · its answer over time</div>
+    <div id="rtrack" style="position:absolute;left:160px;width:1600px;top:420px;height:110px"></div>
+    <div id="rlabs"></div>
+    <div id="rres" style="position:absolute;left:160px;width:1600px;top:640px;font-size:46px;font-weight:700"></div>
+  </div>
+  <div id="r_c">
+    <div class="center h1" style="top:250px;font-size:150px"><span class="grad">12–43×</span></div>
+    <div class="center" style="top:450px;font-size:48px;font-weight:600">more often a wrong answer is <span class="grad">fixed</span> than a right one is <span class="bad">dropped</span></div>
+    <div class="center cap" id="r_detail" style="top:560px">recovered: 66–76% of traces &nbsp;·&nbsp; abandoned: 1.7–5.6% of traces &nbsp;·&nbsp; 4 models, all problems</div>
+  </div>
+</div>
+
+<!-- ============ 5. OUTRO ============ -->
+<div class="layer" id="outro">
+  <div id="o_a">
+    <div class="center h1" id="o_keep" style="top:330px;font-size:96px">Keep the <span class="grad">final answer</span>.</div>
+    <div class="center" id="o_len" style="top:500px;font-size:44px;font-weight:600;color:#cfd4e2">Need a warning sign? <span style="color:#fff">Thinking length</span> works best (AUC 0.84–0.88).</div>
+  </div>
+  <div id="o_b">
+    <div id="logo2" style="position:absolute;left:50%;top:250px;transform:translateX(-50%)">
+      <svg width="820" height="193" viewBox="0 0 680 160"><rect x="8" y="8" width="144" height="144" rx="36" fill="#111D33" stroke="#1E2A40" stroke-width="3"/>
+        <circle cx="80" cy="40" r="10" fill="none" stroke="#5FD3C4" stroke-width="7"/>
+        <line x1="80" y1="50" x2="80" y2="124" stroke="#3FB8A9" stroke-width="8" stroke-linecap="round"/>
+        <line x1="58" y1="66" x2="102" y2="66" stroke="#3FB8A9" stroke-width="8" stroke-linecap="round"/>
+        <path d="M42 98 C 46 120, 64 128, 80 128 C 96 128, 114 120, 118 98" fill="none" stroke="#3FB8A9" stroke-width="8" stroke-linecap="round"/>
+        <path d="M36 104 L42 94 L50 104" fill="none" stroke="#3FB8A9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M110 104 L118 94 L124 104" fill="none" stroke="#3FB8A9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="182" y="112" font-family="Inter" font-size="86" font-weight="800" fill="#fff" letter-spacing="-2">Anchor</text></svg>
+    </div>
+    <div class="center" id="o_tag" style="top:520px;font-size:44px;font-weight:600">A pre-registered negative result on underthinking.</div>
+    <div class="center" id="o_pc" style="top:620px;font-size:36px;color:var(--muted)">Paper · code · Colab. Open source.</div>
+    <div class="center mono" id="o_url" style="top:700px;font-size:38px;color:var(--teal2)">github.com/TheVaibhavKapoor/anchor-llm-underthinking</div>
+  </div>
+</div>
+
+<div class="sub" id="sub"></div>
+
+<script>
+const TL = /*TIMELINE*/null;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>{x=clamp(x);return 1-Math.pow(1-x,3);};
+const fi=(t,a,d=0.45)=>ease((t-a)/d);
+const $=id=>document.getElementById(id);
+function set(el,o,dy=0){if(el.dataset.base===undefined)el.dataset.base=el.style.transform||"";el.style.opacity=o;el.style.transform=`${el.dataset.base} translateY(${dy}px)`;}
+function rise(el,t,a,d=0.45){const e=fi(t,a,d);set(el,e,26*(1-e));return e;}
+function group(el,t,a,b){const on=t>=a&&t<b;el.style.display=on?"block":"none";if(on)el.style.opacity=Math.min(fi(t,a,0.3),clamp((b-t)/0.3));return on;}
+const TEAL="#2A9D8F", CORAL="#E76F51", GREY="#3A4560";
+
+// ---------- real data (public traces; results/results.json) ----------
+// MATH-500 #293, Qwen3-1.7B, sample 1: first token at which each new answer appeared; thinking ended at 3,428
+const P293=[[72,"[−2, 2)",0],[207,"[−8/3, 2)",0],[367,"(−∞, 8/3]",0],[624,"(3/5, 8/3]",1],[1664,"(3/5, 8/3)",2]], END293=3428;
+// mean answer switches on hard problems: [label, correct, wrong]
+const SW=[["Qwen3-0.6B",5.3,11.3],["Qwen3-1.7B",6.3,14.3],["Qwen3-4B",6.1,14.5],["R1-Distill-1.5B",6.2,16.2]];
+// vote_time minus final, hard problems, points [point, lo, hi]
+const NEG=[["Qwen3-0.6B",-9.5,-13.1,-5.9],["Qwen3-1.7B",-6.7,-9.5,-3.9],["Qwen3-4B",-11.6,-15.5,-8.0],["R1-Distill-1.5B",-8.8,-12.6,-4.9]];
+// MATH-500 #125, Qwen3-1.7B, sample 0: gold −3; thinking ended at 2,365
+const P125=[[0,"10",0],[348,"12",0],[476,"13−16=−3",0],[640,"3",0],[2294,"−3",1]], END125=2365;
+
+// ---------- static DOM ----------
+let h=""; P293.forEach(([t,a,k],i)=>{ h+=`<div class="acard" id="ac${i}" style="left:${160+i*335}px;top:300px"><div class="ans">${a}</div><div class="tk">from token ${t.toLocaleString("en-US")}</div><div class="mark" id="am${i}"></div></div>`; });
+$("cards").innerHTML=h;
+const PX=t=>1600*t/END293;
+let tr=""; P293.forEach(([t,a,k],i)=>{ const t1=i<4?P293[i+1][0]:END293; tr+=`<div class="track" id="pt${i}" style="left:${PX(t)}px;width:${PX(t1)-PX(t)-3}px;background:${k===1?TEAL:k===2?CORAL:GREY}"></div>`; });
+$("ptrack").innerHTML=tr;
+$("ptlabs").innerHTML=`<div class="seglab" id="pl1" style="left:${160+PX(1144)}px;top:660px;color:#5FD3C4">held 1,040 tokens</div>
+<div class="seglab" id="pl2" style="left:${160+PX(2546)}px;top:660px;color:#E76F51">wrong until the end</div>
+<div class="seglab cap" style="left:160px;top:560px;font-size:22px;transform:none">token 0</div><div class="seglab cap" style="left:1760px;top:560px;font-size:22px;transform:translateX(-100%)">3,428</div>`;
+
+let sb=""; SW.forEach(([n,c,w],i)=>{ const x=260+i*380;
+  sb+=`<div class="vbar" id="sc${i}" style="left:${x}px;background:${TEAL}"></div><div class="vbar" id="sw${i}" style="left:${x+125}px;background:${CORAL}"></div>`;
+  sb+=`<div class="vval" id="scv${i}" style="left:${x}px">${c.toFixed(1)}</div><div class="vval" id="swv${i}" style="left:${x+125}px">${w.toFixed(1)}</div>`;
+  sb+=`<div class="mlab" style="left:${x-38}px;top:770px">${n}</div>`; });
+sb+=`<div style="position:absolute;left:220px;width:1500px;top:760px;height:3px;background:#3B4566"></div>`;
+$("sbars").innerHTML=sb;
+
+// illustration: A held 1,000 tokens, then B for the last 300
+const VS=[["A",0,1000,TEAL],["B",1000,1300,CORAL]], VX=t=>1400*t/1300;
+let vt=""; VS.forEach(([a,t0,t1,c],i)=>{ vt+=`<div class="track" id="vt${i}" style="left:${VX(t0)}px;height:110px;border-radius:16px;width:${VX(t1)-VX(t0)-6}px;background:${c};display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:800;color:#0B1424">${a}</div>`; });
+$("vtrack").innerHTML=vt;
+$("vlabs").innerHTML=`<div class="seglab" id="vl0" style="left:${260+VX(500)}px;top:550px;color:#5FD3C4">held 1,000 tokens → 1,000 votes</div><div class="seglab" id="vl1" style="left:${260+VX(1150)}px;top:550px;color:#E76F51">300 votes</div>`;
+
+let nb=""; const Z=400, SC=24;
+NEG.forEach(([n,p,lo,hi],i)=>{ const x=300+i*360;
+  nb+=`<div class="vbar" id="nb${i}" style="left:${x}px;top:${Z}px;width:150px;border-radius:4px 4px 12px 12px;background:${CORAL}"></div>`;
+  nb+=`<div id="nci${i}" style="position:absolute;left:${x+73}px;width:4px;background:#fff;top:${Z-hi*SC}px;height:${(hi-lo)*SC}px"></div>`;
+  nb+=`<div class="vval" id="nv${i}" style="left:${x+20}px">${p.toFixed(1)}</div>`;
+  nb+=`<div class="mlab" style="left:${x-75}px;top:${Z+16*SC+30}px">${n}</div>`; });
+nb+=`<div style="position:absolute;left:220px;width:1500px;top:${Z}px;height:3px;background:#cfd4e2"></div>`;
+$("nbars").innerHTML=nb;
+
+const RX=t=>1600*t/END125;
+let rt=""; P125.forEach(([t,a,k],i)=>{ const t1=i<4?P125[i+1][0]:END125; const w=RX(t1)-RX(t)-4;
+  rt+=`<div class="track" id="rt${i}" style="left:${RX(t)}px;height:110px;border-radius:14px;width:${w}px;background:${k===1?TEAL:(i===3?"#4A5675":GREY)};display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono';font-size:${w>150?44:19}px;font-weight:800;color:#fff;overflow:hidden">${w>60?a:""}</div>`; });
+$("rtrack").innerHTML=rt;
+$("rlabs").innerHTML=`<div class="seglab mono" style="left:${160+RX(2330)}px;top:370px;font-size:30px;color:#5FD3C4" id="rl4">−3</div>
+<div class="seglab" id="rl3" style="left:${160+RX(1467)}px;top:550px;color:#cfd4e2">"3" held for 1,654 tokens</div>
+<div class="seglab" id="rl5" style="left:${160+RX(END125)}px;top:550px;color:#5FD3C4;transform:translateX(-100%)">fixed at the end ✓</div>`;
+
+window.DURATION = TL.duration;
+window.renderAt=function(t){
+  const S={}; TL.scenes.forEach(s=>S[s.id]=s);
+  for(const s of TL.scenes){ const el=$(s.id); const on=t>=s.start&&t<s.end; el.style.display=on?"block":"none";
+    if(on) el.style.opacity = s.id==="outro" ? fi(t,s.start,0.4) : Math.min(fi(t,s.start,0.35), clamp((s.end-t)/0.35)); }
+  const sub=TL.subs.find(x=>t>=x.t0-0.15&&t<x.t1+0.25); $("sub").textContent=sub?sub.text:"";
+  $("sub").style.opacity=sub?Math.min(fi(t,sub.t0-0.15,0.15),clamp((sub.t1+0.25-t)/0.15)):0;
+
+  // ---- 1. problem
+  let s=S.problem, q=s.cues;
+  if(t>=s.start&&t<s.end){
+    rise($("p_cap"),t,q[0]+0.1);
+    const at=[q[0]+1.2,q[0]+2.6,q[0]+4.0,q[1]+0.6,q[2]+0.1];
+    P293.forEach(([pt,a,k],i)=>{ const e=rise($("ac"+i),t,at[i],0.4); const c=$("ac"+i);
+      const dim = (i<3 && t>q[1]+0.6) || (i===3 && t>q[2]+0.3);
+      c.style.opacity=e*(dim?0.45:1);
+      c.style.borderColor = k===1?TEAL:k===2?CORAL:"#34405C";
+      const m=$("am"+i); m.textContent=k===1?"✓":k===2?"✗":""; m.style.background=k===1?"#5FD3C4":k===2?CORAL:"none";
+      const tk=$("pt"+i); const g=ease((t-at[i]-0.2)/(i===3?2.5:i===4?1.6:0.8)); tk.style.transformOrigin="left"; tk.style.transform=`scaleX(${g})`; tk.style.opacity=g>0?1:0; });
+    rise($("pl1"),t,q[1]+2.4); rise($("pl2"),t,q[2]+1.4); rise($("p_end"),t,q[2]+1.2);
+  }
+  // ---- 2. context
+  s=S.context; q=s.cues;
+  if(group($("c_a"),t,s.start,q[1])){ rise($("c_title"),t,q[0]+0.1,0.6); rise($("c_def"),t,q[0]+1.6); rise($("c_cite"),t,q[0]+2.8); }
+  if(group($("c_b"),t,q[1],s.end)){
+    SW.forEach(([n,c,w],i)=>{ const g=ease((t-q[1]-1.0-i*0.3)/0.9); const H=v=>v*28*g;
+      [["sc",c],["sw",w]].forEach(([id,v])=>{ const b=$(id+i); b.style.height=H(v)+"px"; b.style.top=(760-H(v))+"px";
+        const vv=$(id+"v"+i); vv.style.top=(760-H(v)-48)+"px"; vv.style.opacity=g; }); });
+    rise($("c_x2"),t,q[2]+0.3);
+  }
+  // ---- 3. solution
+  s=S.solution; q=s.cues;
+  if(group($("s_a"),t,s.start,q[1])){ const u=t-q[0]; $("logo").style.opacity=fi(u,0.1,0.5);
+    $("lw").setAttribute("opacity",fi(u,0.2,0.4)); $("la").setAttribute("opacity",fi(u,0.6,0.4)); rise($("s_pre"),t,q[0]+3.4); }
+  if(group($("s_b"),t,q[1],s.end)){
+    VS.forEach((v,i)=>{ const g=ease((t-q[1]-0.3-i*1.3)/1.0); const el=$("vt"+i); el.style.transformOrigin="left"; el.style.transform=`scaleX(${g})`; el.style.opacity=g>0?1:0; });
+    rise($("vl0"),t,q[1]+1.4); rise($("vl1"),t,q[1]+2.6);
+    $("vres").innerHTML=`<span style="color:#cfd4e2">final answer:</span> <span class="bad">B</span> &nbsp;&nbsp;→&nbsp;&nbsp; <span style="color:#cfd4e2">Anchor vote:</span> <span style="color:#5FD3C4">A</span>`;
+    rise($("vres"),t,q[2]+0.3);
+  }
+  // ---- 4. results
+  s=S.results; q=s.cues;
+  if(group($("r_a"),t,s.start,q[1])){
+    rise($("r_fail"),t,q[0]+0.1);
+    NEG.forEach(([n,p,lo,hi],i)=>{ const g=ease((t-q[0]-1.6-i*0.3)/0.9); const b=$("nb"+i); b.style.height=(-p*SC*g)+"px";
+      $("nv"+i).style.top=(Z-52)+"px"; $("nv"+i).style.opacity=g; $("nci"+i).style.opacity=fi(t,q[0]+3.2,0.4); });
+  }
+  if(group($("r_b"),t,q[1],q[2])){
+    P125.forEach((v,i)=>{ const at=q[1]+1.0+[0,0.4,0.8,1.2,4.6][i]; const g=ease((t-at)/(i===3?2.0:0.5));
+      const el=$("rt"+i); el.style.transformOrigin="left"; el.style.transform=`scaleX(${g})`; el.style.opacity=g>0?1:0; });
+    rise($("rl3"),t,q[1]+3.0); rise($("rl4"),t,q[1]+5.2); rise($("rl5"),t,q[1]+5.4);
+    $("rres").innerHTML=`<span style="color:#cfd4e2">final answer:</span> <span style="color:#5FD3C4">−3 ✓</span> &nbsp;&nbsp;·&nbsp;&nbsp; <span style="color:#cfd4e2">vote:</span> <span class="bad">3 ✗</span>`;
+    rise($("rres"),t,q[1]+7.0);
+  }
+  if(group($("r_c"),t,q[2],s.end)){ rise($("r_c").children[0],t,q[2]+0.1,0.6); rise($("r_c").children[1],t,q[2]+1.0); rise($("r_detail"),t,q[2]+2.2); }
+  // ---- 5. outro
+  s=S.outro; q=s.cues;
+  if(group($("o_a"),t,s.start,q[1])){ rise($("o_keep"),t,q[0]+0.1); rise($("o_len"),t,q[0]+2.4); }
+  if(t>=q[1]){ $("o_b").style.display="block"; const u=t-q[1]; const l=fi(u,0.0,0.5); $("logo2").style.opacity=l;
+    $("logo2").style.transform=`translateX(-50%) scale(${0.94+0.06*l})`;
+    rise($("o_tag"),t,q[1]+0.9); rise($("o_pc"),t,q[1]+3.0); rise($("o_url"),t,q[1]+3.4); } else $("o_b").style.display="none";
+};
+renderAt(0);
+</script>
+</body></html>
