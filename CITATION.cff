@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Anchor: Can a Reasoning Model's Own Abandoned Answers Fix Underthinking? A Pre-Registered Negative Result"
+authors:
+  - family-names: Kapoor
+    given-names: Vaibhav
+year: 2026
+url: "https://github.com/TheVaibhavKapoor/anchor-llm-underthinking"
+license: MIT

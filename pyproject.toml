@@ -1,0 +1,15 @@
+[project]
+name = "anchor-llm-underthinking"
+version = "0.1.0"
+description = "Do reasoning models abandon correct answers? Measure answer switching (underthinking) in LLM reasoning traces."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = ["numpy>=2.0", "math-verify==0.8.0"]
+keywords = ["llm", "reasoning", "underthinking", "self-consistency", "answer-selection", "uncertainty", "chain-of-thought", "efficient-inference", "qwen3", "deepseek-r1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "matplotlib>=3.8"]
+
+[tool.setuptools]
+packages = ["anchor"]
