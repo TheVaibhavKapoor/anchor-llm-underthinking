@@ -91,6 +91,11 @@ def longest_run(ts: TraceSet) -> np.ndarray:
     return idx
 
 
+def vote_last3(ts: TraceSet) -> np.ndarray:
+    """Exploratory: majority over the last three probes only (ties go to the latest)."""
+    return _pick(ts, lambda i, n: (np.arange(n) >= n - 3).astype(float))
+
+
 SELECTORS = {
     "final": final,
     "vote_count": vote_count,
