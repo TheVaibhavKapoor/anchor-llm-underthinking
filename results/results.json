@@ -135,6 +135,8 @@
     "MATH L5": 11.5672,
     "AIME": 2.5
    },
+   "recovered_pct_all": 65.7075,
+   "abandoned_correct_pct_all": 5.566,
    "H3": {
     "chosen_c": [
      15,
@@ -240,15 +242,82 @@
      0.8622
     ],
     "length+switches": [
-     0.8393,
-     0.8141,
-     0.8633
+     0.8394,
+     0.8142,
+     0.8634
     ],
     "delta_auc": [
      0.0009,
      -0.0014,
-     0.0033
+     0.0034
     ]
+   },
+   "flag_auc_diff_switches_minus_lowconf": [
+    -0.0088,
+    -0.0415,
+    0.0252
+   ],
+   "exploratory_validation": {
+    "truncated_pct_all": 15.566,
+    "truncated_pct_hard": 54.1237,
+    "errors_truncated_pct": 45.7571,
+    "acc_truncated": 0.1667,
+    "acc_not_truncated": 0.8179,
+    "H1_not_truncated": {
+     "n": 178,
+     "n_wrong": 58,
+     "switches_correct": 4.8167,
+     "switches_wrong": 7.2414,
+     "auc_switches_wrong": [
+      0.6534,
+      0.5544,
+      0.7474
+     ],
+     "auc_switch_rate_wrong": [
+      0.4145,
+      0.3254,
+      0.5069
+     ]
+    },
+    "auc_switch_rate_wrong_hard": [
+     0.4617,
+     0.3946,
+     0.5308
+    ],
+    "flag_auc_not_truncated": {
+     "switches": [
+      0.6613,
+      0.6205,
+      0.7016
+     ],
+     "length": [
+      0.7466,
+      0.71,
+      0.7814
+     ],
+     "low_conf": [
+      0.6179,
+      0.5776,
+      0.6573
+     ]
+    },
+    "p_end_wrong_given_ever_right": 7.2083,
+    "p_end_right_given_ever_wrong": 69.8596,
+    "recovered_pct_all_after_probe3": 31.9811,
+    "vote_last3": {
+     "acc_hard": 0.3531,
+     "acc_all": 0.6882,
+     "diff_pts_hard": [
+      -1.5464,
+      -3.866,
+      0.5155
+     ],
+     "diff_pts_all": [
+      -2.8302,
+      -3.8679,
+      -1.934
+     ]
+    }
    },
    "switch_hist": {
     "correct": [
@@ -433,6 +502,8 @@
     "MATH L5": 2.2388,
     "AIME": 1.6667
    },
+   "recovered_pct_all": 75.9906,
+   "abandoned_correct_pct_all": 2.6415,
    "H3": {
     "chosen_c": [
      15,
@@ -538,15 +609,82 @@
      0.9065
     ],
     "length+switches": [
-     0.8844,
+     0.8843,
      0.8539,
-     0.913
+     0.9128
     ],
     "delta_auc": [
-     0.005,
-     -0.0023,
+     0.0049,
+     -0.0025,
      0.0121
     ]
+   },
+   "flag_auc_diff_switches_minus_lowconf": [
+    0.0571,
+    0.005,
+    0.1097
+   ],
+   "exploratory_validation": {
+    "truncated_pct_all": 13.4906,
+    "truncated_pct_hard": 50.7732,
+    "errors_truncated_pct": 63.1944,
+    "acc_truncated": 0.3636,
+    "acc_not_truncated": 0.9422,
+    "H1_not_truncated": {
+     "n": 191,
+     "n_wrong": 17,
+     "switches_correct": 5.4425,
+     "switches_wrong": 8.5294,
+     "auc_switches_wrong": [
+      0.6232,
+      0.488,
+      0.7685
+     ],
+     "auc_switch_rate_wrong": [
+      0.5208,
+      0.3583,
+      0.7043
+     ]
+    },
+    "auc_switch_rate_wrong_hard": [
+     0.6125,
+     0.5396,
+     0.6847
+    ],
+    "flag_auc_not_truncated": {
+     "switches": [
+      0.7376,
+      0.6677,
+      0.7985
+     ],
+     "length": [
+      0.7742,
+      0.7096,
+      0.8271
+     ],
+     "low_conf": [
+      0.6159,
+      0.5472,
+      0.6858
+     ]
+    },
+    "p_end_wrong_given_ever_right": 2.9661,
+    "p_end_right_given_ever_wrong": 84.8341,
+    "recovered_pct_all_after_probe3": 38.1132,
+    "vote_last3": {
+     "acc_hard": 0.5773,
+     "acc_all": 0.8552,
+     "diff_pts_hard": [
+      -1.5464,
+      -3.3505,
+      0.0
+     ],
+     "diff_pts_all": [
+      -0.8962,
+      -1.4623,
+      -0.3774
+     ]
+    }
    },
    "switch_hist": {
     "correct": [
@@ -731,6 +869,8 @@
     "MATH L5": 2.6119,
     "AIME": 3.3333
    },
+   "recovered_pct_all": 72.5472,
+   "abandoned_correct_pct_all": 1.6981,
    "H3": {
     "chosen_c": [
      15,
@@ -837,14 +977,81 @@
     ],
     "length+switches": [
      0.8728,
-     0.8281,
-     0.9133
+     0.8286,
+     0.9131
     ],
     "delta_auc": [
      0.001,
-     -0.0072,
-     0.0097
+     -0.0074,
+     0.0098
     ]
+   },
+   "flag_auc_diff_switches_minus_lowconf": [
+    0.0837,
+    0.0089,
+    0.1557
+   ],
+   "exploratory_validation": {
+    "truncated_pct_all": 11.2736,
+    "truncated_pct_hard": 44.0722,
+    "errors_truncated_pct": 66.4706,
+    "acc_truncated": 0.5272,
+    "acc_not_truncated": 0.9697,
+    "H1_not_truncated": {
+     "n": 217,
+     "n_wrong": 5,
+     "switches_correct": 4.5943,
+     "switches_wrong": 9.8,
+     "auc_switches_wrong": [
+      0.6057,
+      0.1134,
+      0.9894
+     ],
+     "auc_switch_rate_wrong": [
+      0.5726,
+      0.0749,
+      0.9574
+     ]
+    },
+    "auc_switch_rate_wrong_hard": [
+     0.6365,
+     0.5443,
+     0.7224
+    ],
+    "flag_auc_not_truncated": {
+     "switches": [
+      0.6577,
+      0.5602,
+      0.7532
+     ],
+     "length": [
+      0.7384,
+      0.6401,
+      0.8337
+     ],
+     "low_conf": [
+      0.3931,
+      0.2982,
+      0.4982
+     ]
+    },
+    "p_end_wrong_given_ever_right": 1.8127,
+    "p_end_right_given_ever_wrong": 90.0468,
+    "recovered_pct_all_after_probe3": 37.8774,
+    "vote_last3": {
+     "acc_hard": 0.7423,
+     "acc_all": 0.9113,
+     "diff_pts_hard": [
+      -0.5155,
+      -1.2887,
+      0.0
+     ],
+     "diff_pts_all": [
+      -0.8491,
+      -1.3679,
+      -0.3774
+     ]
+    }
    },
    "switch_hist": {
     "correct": [
@@ -1029,6 +1236,8 @@
     "MATH L5": 7.8358,
     "AIME": 3.3333
    },
+   "recovered_pct_all": 71.2736,
+   "abandoned_correct_pct_all": 5.0,
    "H3": {
     "chosen_c": [
      15,
@@ -1134,15 +1343,82 @@
      0.9033
     ],
     "length+switches": [
-     0.8868,
-     0.8616,
-     0.9115
+     0.8864,
+     0.8614,
+     0.9112
     ],
     "delta_auc": [
-     0.0081,
-     0.0013,
-     0.0147
+     0.0078,
+     0.001,
+     0.0144
     ]
+   },
+   "flag_auc_diff_switches_minus_lowconf": [
+    0.1088,
+    0.0723,
+    0.1473
+   ],
+   "exploratory_validation": {
+    "truncated_pct_all": 13.2547,
+    "truncated_pct_hard": 43.0412,
+    "errors_truncated_pct": 55.0,
+    "acc_truncated": 0.2562,
+    "acc_not_truncated": 0.907,
+    "H1_not_truncated": {
+     "n": 221,
+     "n_wrong": 32,
+     "switches_correct": 5.7302,
+     "switches_wrong": 9.0,
+     "auc_switches_wrong": [
+      0.6825,
+      0.575,
+      0.7855
+     ],
+     "auc_switch_rate_wrong": [
+      0.4437,
+      0.3389,
+      0.5509
+     ]
+    },
+    "auc_switch_rate_wrong_hard": [
+     0.5642,
+     0.4963,
+     0.6311
+    ],
+    "flag_auc_not_truncated": {
+     "switches": [
+      0.7103,
+      0.6595,
+      0.7599
+     ],
+     "length": [
+      0.7928,
+      0.7469,
+      0.8349
+     ],
+     "low_conf": [
+      0.5283,
+      0.4761,
+      0.5753
+     ]
+    },
+    "p_end_wrong_given_ever_right": 5.7421,
+    "p_end_right_given_ever_wrong": 79.9048,
+    "recovered_pct_all_after_probe3": 35.6132,
+    "vote_last3": {
+     "acc_hard": 0.5129,
+     "acc_all": 0.8042,
+     "diff_pts_hard": [
+      -2.8351,
+      -4.6392,
+      -1.2887
+     ],
+     "diff_pts_all": [
+      -1.6509,
+      -2.3585,
+      -0.9906
+     ]
+    }
    },
    "switch_hist": {
     "correct": [
@@ -1194,5 +1470,5 @@
    }
   }
  },
- "runtime_s": 69.3
+ "runtime_s": 134.0
 }

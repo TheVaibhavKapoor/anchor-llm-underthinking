@@ -105,6 +105,8 @@ def main():
         any_wrong = (valid & ~ts.OK.astype(bool)).any(1)
         res["recovered_pct"] = {bk: r3(100 * (any_wrong & final_ok)[b == bk].mean()) for bk in BUCKETS}
         res["abandoned_correct_pct"] = {bk: r3(100 * (any_ok & ~final_ok)[b == bk].mean()) for bk in BUCKETS}
+        res["recovered_pct_all"] = r3(100 * (any_wrong & final_ok).mean())
+        res["abandoned_correct_pct_all"] = r3(100 * (any_ok & ~final_ok).mean())
 
         # ---- H3: gated trajectory vote, threshold chosen by grouped 5-fold CV
         folds = problem_folds(keys, k=5, seed=0)
@@ -151,7 +153,7 @@ def main():
         res["auc_switches_wrong_all"] = res["flag_auc"]["switches"]
         # does switching add information beyond length? grouped 5-fold CV logistic regression
         X_len = np.log1p(scores["length"])[:, None]
-        X_both = np.column_stack([X_len[:, 0], np.log1p(scores["switches"]), np.log1p(ts.n.astype(float))])
+        X_both = np.column_stack([X_len[:, 0], np.log1p(scores["switches"])])
         cv, preds = {}, {}
         for name_, X in (("length", X_len), ("length+switches", X_both)):
             pred = np.zeros(len(ts))
@@ -163,6 +165,42 @@ def main():
         cv["delta_auc"] = [r3(x) for x in bootstrap(keys, lambda ix: auc(preds["length+switches"][ix], ~final_ok[ix])
                                                      - auc(preds["length"][ix], ~final_ok[ix]))]
         res["flag_cv_logit"] = cv
+        # paired AUC difference: switches minus low final confidence (positive = switches better)
+        res["flag_auc_diff_switches_minus_lowconf"] = [r3(x) for x in bootstrap(
+            keys, lambda ix: auc(scores["switches"][ix], ~final_ok[ix]) - auc(scores["low_conf"][ix], ~final_ok[ix]))]
+
+        # ---- EXPLORATORY (added in a validation pass): truncation, rates, conditional flips, last-3 vote
+        trunc = np.array([bool(x["truncated"]) for x in ts.meta])
+        nt = ~trunc
+        rate = sw / np.maximum(ts.n - 1, 1)
+        hn = hard & nt
+        ex = {"truncated_pct_all": r3(100 * trunc.mean()), "truncated_pct_hard": r3(100 * trunc[hard].mean()),
+              "errors_truncated_pct": r3(100 * (trunc & ~final_ok).sum() / max(1, (~final_ok).sum())),
+              "acc_truncated": r3(final_ok[trunc].mean()) if trunc.any() else None,
+              "acc_not_truncated": r3(final_ok[nt].mean())}
+        hk_n = keys[hn]
+        ex["H1_not_truncated"] = {
+            "n": int(hn.sum()), "n_wrong": int((~final_ok[hn]).sum()),
+            "switches_correct": r3(sw[hn & final_ok].mean()), "switches_wrong": r3(sw[hn & ~final_ok].mean()) if (hn & ~final_ok).any() else None,
+            "auc_switches_wrong": [r3(x) for x in bootstrap(hk_n, lambda ix: auc(sw[hn][ix].astype(float), ~final_ok[hn][ix]))],
+            "auc_switch_rate_wrong": [r3(x) for x in bootstrap(hk_n, lambda ix: auc(rate[hn][ix], ~final_ok[hn][ix]))]}
+        ex["auc_switch_rate_wrong_hard"] = [r3(x) for x in bootstrap(hk, lambda ix: auc(rate[hard][ix], ~final_ok[hard][ix]))]
+        kn = keys[nt]
+        ex["flag_auc_not_truncated"] = {k: [r3(x) for x in bootstrap(kn, lambda ix, v=v[nt]: auc(v[ix], ~final_ok[nt][ix]))]
+                                        for k, v in scores.items()}
+        # conditional flip probabilities, and recovery ignoring the first three probes
+        pos = np.arange(ts.OK.shape[1])[None, :]
+        ever_ok = any_ok
+        ever_wrong_late = (valid & (pos >= 3) & ~ts.OK.astype(bool)).any(1)
+        ex["p_end_wrong_given_ever_right"] = r3(100 * (~final_ok[ever_ok]).mean()) if ever_ok.any() else None
+        ex["p_end_right_given_ever_wrong"] = r3(100 * final_ok[any_wrong].mean()) if any_wrong.any() else None
+        ex["recovered_pct_all_after_probe3"] = r3(100 * (ever_wrong_late & final_ok).mean())
+        # last-3 vote baseline vs final, on hard problems and overall
+        l3 = select.correct(ts, select.vote_last3(ts)).astype(float)
+        ex["vote_last3"] = {"acc_hard": r3(l3[hard].mean()), "acc_all": r3(l3.mean()),
+                            "diff_pts_hard": [r3(100 * x) for x in bootstrap(hk, lambda ix: l3[hard][ix].mean() - ok["final"][hard][ix].mean())],
+                            "diff_pts_all": [r3(100 * x) for x in bootstrap(keys, lambda ix: l3[ix].mean() - ok["final"][ix].mean())]}
+        res["exploratory_validation"] = ex
         # distribution of switches, for the figure
         res["switch_hist"] = {"correct": np.bincount(np.minimum(sw[hard & final_ok], 20), minlength=21).tolist(),
                               "wrong": np.bincount(np.minimum(sw[hard & ~final_ok], 20), minlength=21).tolist()}
