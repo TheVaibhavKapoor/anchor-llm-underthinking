@@ -126,9 +126,12 @@ def build(records: list[tuple[str, dict]], parsed: list[dict] | None = None) -> 
                     np.array([len(p["t"]) for p in parsed]))
 
 
+PARSE_VERSION = 2  # 2: natural-answer confidence fix and math-verify (gold, answer) order
+
+
 def _parse_file(path: str, workers: int) -> list[dict]:
     """Grade every trace of one file, caching the result next to it (grading is the slow part)."""
-    cache = path + ".graded.pkl"
+    cache = f"{path}.graded-v{PARSE_VERSION}.pkl"  # bump PARSE_VERSION whenever grading changes
     if os.path.exists(cache) and os.path.getmtime(cache) >= os.path.getmtime(path):
         with open(cache, "rb") as f:
             return pickle.load(f)
