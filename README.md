@@ -36,7 +36,7 @@ We wrote down three hypotheses **before** running the analysis ([pre-registratio
 
 | | Qwen3-0.6B | Qwen3-1.7B | Qwen3-4B | R1-Distill-1.5B |
 |---|---|---|---|---|
-| **H1** Answer switches on hard problems, correct → wrong traces | 5.3 → 11.3 | 6.3 → 14.3 | 6.1 → 14.5 | 6.2 → 16.2 |
+| **H1** Answer switches on hard problems, correct → wrong traces | 5.4 → 11.4 | 6.3 → 14.3 | 6.1 → 14.5 | 6.2 → 16.2 |
 | **H2** Time-weighted trajectory vote vs final answer (hard, points) | **−9.5** | **−6.7** | **−11.6** | **−8.8** |
 | **H3** Churn-gated vote vs final answer (all problems, held out) | −0.4 | −0.6 | −0.9 | −0.2 |
 | Traces that held a wrong answer, then **recovered** | 66% | 76% | 73% | 71% |
@@ -45,7 +45,7 @@ We wrote down three hypotheses **before** running the analysis ([pre-registratio
 * ◐ **H1 partly holds.** Wrong traces switch answers 2–2.6× as often (AUC 0.70–0.82). Counting hesitation words ("wait", "hmm") does *not* separate them, except in R1-Distill. About half of hard traces hit the token limit, which inflates switching; on non-truncated traces the effect is weaker (AUC 0.61–0.68) but still there.
 * ❌ **H2 fails.** All four voting schemes are worse than the final answer on every model, by 4–12 points on hard problems. Every 95% CI excludes zero.
 * ❌ **H3 fails.** Voting only on high-churn traces still loses accuracy; cross-validation pushes the gate as far toward "never vote" as it can go.
-* 🔍 **Why:** a trace that held a wrong answer ends right **70–90%** of the time; one that held the right answer ends wrong only **1.8–7.2%** of the time. Early probes catch half-finished work, and voting brings those guesses back.
+* 🔍 **Why:** a trace that held a wrong answer ends right **70–90%** of the time; one that held the right answer ends wrong only **1.8–7.3%** of the time. Early probes catch half-finished work, and voting brings those guesses back.
 * 🔍 **Exploratory:** answer churn is a good warning sign of a wrong answer, better than the model's own confidence for three of four models (tied for Qwen3-0.6B). But **plain thinking length is better still** (AUC 0.84–0.88), and adding churn on top gains ≤ 0.008 AUC.
 
 **Takeaway for practitioners:** don't vote over one trace's intermediate answers. If you want a cheap "this might be wrong" flag for a small reasoning model, start with thinking length.

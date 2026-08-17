@@ -3,7 +3,7 @@ title: "Anchor: Can a Reasoning Model's Own Abandoned Answers Fix Underthinking?
 author: "Vaibhav Kapoor"
 abstract: |
   Reasoning models are said to *underthink* hard problems: they abandon promising lines of thought too early and keep switching. Wrong answers come with far more switching [1]. A natural training-free fix is to treat the answers a model held *during* its reasoning as votes, like self-consistency [2] inside a single trace, so that a late wrong switch cannot override an earlier good answer. We pre-registered three hypotheses and tested them on 8,480 public reasoning traces from four small open models (Qwen3-0.6B, 1.7B, 4B and DeepSeek-R1-Distill-Qwen-1.5B) on GSM8K, MATH-500 and AIME, with the model's answer probed every ~128 thinking tokens.
-  **H1 is partly supported:** it holds for answer switching but not for hesitation words. Answer switching: on hard problems, traces that end wrong switch answers 2–2.6× as often as traces that end correct (AUC 0.70–0.82). The hesitation-word rate separates them only for R1-Distill. **H2 and H3 fail clearly.** Every trajectory vote is *less* accurate than simply taking the final answer, by 4–12 points on hard problems. A cross-validated gate that votes only on high-churn traces never gains, and loses up to 0.9 points overall (significantly for three of four models). The reason is lopsided: a trace that held a wrong answer at some probe ends right 70–90% of the time, while a trace that held the right answer ends wrong only 1.8–7.2% of the time. About half of hard-problem traces hit the token limit, and switching on hard problems partly reflects that truncation. In small models, changing the answer is mostly how reasoning reaches the right answer, not how it loses it.
+  **H1 is partly supported:** it holds for answer switching but not for hesitation words. Answer switching: on hard problems, traces that end wrong switch answers 2–2.6× as often as traces that end correct (AUC 0.70–0.82). The hesitation-word rate separates them only for R1-Distill. **H2 and H3 fail clearly.** Every trajectory vote is *less* accurate than simply taking the final answer, by 4–12 points on hard problems. A cross-validated gate that votes only on high-churn traces never gains, and loses up to 0.9 points overall (significantly for three of four models). The reason is lopsided: a trace that held a wrong answer at some probe ends right 70–90% of the time, while a trace that held the right answer ends wrong only 1.8–7.3% of the time. About half of hard-problem traces hit the token limit, and switching on hard problems partly reflects that truncation. In small models, changing the answer is mostly how reasoning reaches the right answer, not how it loses it.
   As an exploratory follow-up, churn is a useful label-free warning sign of a wrong answer, but it adds almost nothing beyond trace length (ΔAUC ≤ 0.008), which alone reaches AUC 0.84–0.88. We release all code, tests, the pre-registration and a Colab notebook.
 ---
 
@@ -71,8 +71,8 @@ All confidence intervals are 95% percentile intervals from 2,000 bootstrap resam
 
 | Model | wrong / hard | mean switches (correct → wrong) | difference [95% CI] | AUC | hesitation-rate diff [95% CI] |
 |---|---|---|---|---|---|
-| Qwen3-0.6B | 245 / 388 | 5.3 → 11.3 | +6.0 [4.3, 7.6] | 0.70 | +0.27 [−0.24, 0.75] |
-| Qwen3-1.7B | 158 / 388 | 6.3 → 14.3 | +8.0 [5.7, 10.3] | 0.74 | −0.03 [−0.63, 0.57] |
+| Qwen3-0.6B | 245 / 388 | 5.4 → 11.4 | +6.0 [4.3, 7.6] | 0.70 | +0.27 [−0.24, 0.75] |
+| Qwen3-1.7B | 158 / 388 | 6.3 → 14.3 | +8.0 [5.8, 10.3] | 0.74 | −0.03 [−0.63, 0.57] |
 | Qwen3-4B | 98 / 388 | 6.1 → 14.5 | +8.4 [5.5, 11.3] | 0.72 | −0.52 [−1.19, 0.19] |
 | R1-Distill-1.5B | 178 / 388 | 6.2 → 16.2 | +10.1 [8.1, 11.9] | 0.82 | +2.59 [1.71, 3.53] |
 
@@ -80,16 +80,16 @@ All confidence intervals are 95% percentile intervals from 2,000 bootstrap resam
 
 Wang et al.'s finding carries over to small models when measured on answers: wrong traces switch 2–2.6× as often. Hesitation *words* per token do not separate wrong from correct in any Qwen3 model; only R1-Distill shows the effect. H1 is therefore **partly supported**: it holds for switches but fails for hesitation rate in three of four models.
 
-**Truncation confound (exploratory).** 43–54% of hard-problem traces hit the generation limit, and truncated traces make up 46–66% of all wrong final answers. Truncated traces are long, and long traces have more probes and therefore more chances to switch. Two checks separate the effects. First, on hard problems the switch *rate* (switches per probe) separates wrong from right much less well than the raw count: AUC 0.46, 0.61, 0.64 and 0.56. Second, on hard traces that were *not* truncated, wrong traces still switch more (4.8 → 7.2, 5.4 → 8.5, 4.6 → 9.8 and 5.7 → 9.0), with AUC 0.65 [0.55, 0.75] for Qwen3-0.6B, 0.62 [0.49, 0.77] for 1.7B, 0.61 [0.11, 0.99] for 4B (only 5 wrong traces) and 0.68 [0.58, 0.79] for R1-Distill. So the H1 effect is real but weaker than the headline AUCs suggest. Much of it is "wrong traces run out of budget", not "wrong traces dither more per token".
+**Truncation confound (exploratory).** 43–54% of hard-problem traces hit the generation limit, and truncated traces make up 46–66% of all wrong final answers. Truncated traces are long, and long traces have more probes and therefore more chances to switch. Two checks separate the effects. First, on hard problems the switch *rate* (switches per probe) separates wrong from right much less well than the raw count: AUC 0.46, 0.61, 0.64 and 0.56. Second, on hard traces that were *not* truncated, wrong traces still switch more (4.8 → 7.4, 5.4 → 8.4, 4.6 → 9.8 and 5.7 → 9.0), with AUC 0.66 [0.56, 0.75] for Qwen3-0.6B, 0.62 [0.49, 0.77] for 1.7B, 0.61 [0.11, 0.99] for 4B (only 5 wrong traces) and 0.68 [0.58, 0.79] for R1-Distill. So the H1 effect is real but weaker than the headline AUCs suggest. Much of it is "wrong traces run out of budget", not "wrong traces dither more per token".
 
 ## 5.2 H2: voting over the trajectory hurts (not supported)
 
 | Model | final answer acc. (hard) | vote (count) | vote (time) | vote (confidence) | longest run |
 |---|---|---|---|---|---|
-| Qwen3-0.6B | 36.9% | −9.3 [−12.9, −5.7] | −9.5 [−13.1, −5.9] | −5.2 [−8.5, −2.1] | −8.2 [−11.9, −4.4] |
+| Qwen3-0.6B | 36.9% | −9.3 [−12.9, −5.7] | −9.5 [−13.1, −5.9] | −5.4 [−8.5, −2.3] | −8.2 [−11.9, −4.4] |
 | Qwen3-1.7B | 59.3% | −6.7 [−9.5, −3.9] | −6.7 [−9.5, −3.9] | −5.9 [−8.8, −3.4] | −5.9 [−8.8, −3.4] |
 | Qwen3-4B | 74.7% | −10.3 [−13.9, −6.7] | −11.6 [−15.5, −8.0] | −4.6 [−7.7, −1.8] | −7.7 [−11.1, −4.9] |
-| R1-Distill-1.5B | 54.1% | −8.2 [−12.1, −4.6] | −8.8 [−12.6, −4.9] | −4.1 [−7.2, −1.3] | −7.7 [−11.3, −4.1] |
+| R1-Distill-1.5B | 54.1% | −8.2 [−12.1, −4.6] | −8.8 [−12.6, −4.9] | −3.9 [−6.7, −1.0] | −7.7 [−11.3, −4.1] |
 
 Values are accuracy differences from the final answer, in points [95% CI].
 
@@ -101,7 +101,7 @@ All 16 comparisons are negative, and every confidence interval excludes zero. Th
 
 | Model | *c* chosen per fold | all problems | easy | hard |
 |---|---|---|---|---|
-| Qwen3-0.6B | 15, 15, 15, 15, 15 | −0.4 [−0.8, −0.1] | −0.2 [−0.6, 0.0] | −0.5 [−2.1, +0.8] |
+| Qwen3-0.6B | 15, 15, 15, 15, 14 | −0.5 [−0.9, −0.1] | −0.3 [−0.6, −0.1] | −0.3 [−1.8, +1.0] |
 | Qwen3-1.7B | 15, 15, 15, 14, 15 | −0.6 [−1.0, −0.2] | 0.0 [−0.3, +0.3] | −1.8 [−3.4, −0.5] |
 | Qwen3-4B | 15, 15, 15, 15, 15 | −0.9 [−1.4, −0.4] | −0.2 [−0.4, 0.0] | −3.1 [−5.2, −1.3] |
 | R1-Distill-1.5B | 15, 15, 15, 15, 15 | −0.2 [−0.6, +0.2] | −0.2 [−0.5, +0.2] | −0.3 [−1.5, +1.0] |
@@ -114,12 +114,12 @@ How often does a trace hold the right answer at some probe and end wrong ("aband
 
 | Model | recovered (GSM8K / MATH L5 / AIME) | abandoned (GSM8K / MATH L5 / AIME) |
 |---|---|---|
-| Qwen3-0.6B | 73.7% / 48.5% / 10.8% | 4.0% / 11.6% / 2.5% |
+| Qwen3-0.6B | 73.5% / 48.5% / 10.8% | 4.1% / 11.6% / 2.5% |
 | Qwen3-1.7B | 81.3% / 71.6% / 28.3% | 3.0% / 2.2% / 1.7% |
-| Qwen3-4B | 73.1% / 77.2% / 51.7% | 1.9% / 2.6% / 3.3% |
+| Qwen3-4B | 73.0% / 77.2% / 51.7% | 1.9% / 2.6% / 3.3% |
 | R1-Distill-1.5B | 76.0% / 64.2% / 25.8% | 5.3% / 7.8% / 3.3% |
 
-Pooled over all problems, recovery is 12–43 times as common as abandonment (65.7% vs 5.6% for Qwen3-0.6B, 76.0% vs 2.6% for 1.7B, 72.5% vs 1.7% for 4B, 71.3% vs 5.0% for R1-Distill). Even in the worst cell, Qwen3-0.6B on MATH level 5, recovery is 4 times as common. These shares have different denominators, so the conditional rates are the fairer comparison. Given that a trace held a wrong answer at some probe, it ends right 69.9%, 84.8%, 90.0% and 79.9% of the time. Given that it held the right answer, it ends wrong only 7.2%, 3.0%, 1.8% and 5.7% of the time. Much of the "recovery" happens at the first few probes. If wrong answers at the first three probes are ignored, the share of traces that recover falls to 32–38%. That is still 6–22 times the abandonment rate. Early probes catch the model mid-computation: it gives a provisional or guessed answer, then works toward the right one. A vote over the trajectory counts those early guesses, so it drags a correct final answer back toward a wrong early one far more often than it rescues an abandoned correct one. The upper bound confirms how little room there is: picking *any* correct probe would add at most 12 points over the final answer, and mostly under 6 (Table 4 in `results/tables.md`), and an oracle is needed to find it.
+Pooled over all problems, recovery is 12–43 times as common as abandonment (65.5% vs 5.6% for Qwen3-0.6B, 75.8% vs 2.6% for 1.7B, 72.5% vs 1.7% for 4B, 71.2% vs 5.0% for R1-Distill). Even in the worst cell, Qwen3-0.6B on MATH level 5, recovery is 4 times as common. These shares have different denominators, so the conditional rates are the fairer comparison. Given that a trace held a wrong answer at some probe, it ends right 69.8%, 84.8%, 90.0% and 79.9% of the time. Given that it held the right answer, it ends wrong only 7.3%, 3.0%, 1.8% and 5.7% of the time. Much of the "recovery" happens at the first few probes. If wrong answers at the first three probes are ignored, the share of traces that recover falls to 32–38%. That is still 6–22 times the abandonment rate. Early probes catch the model mid-computation: it gives a provisional or guessed answer, then works toward the right one. A vote over the trajectory counts those early guesses, so it drags a correct final answer back toward a wrong early one far more often than it rescues an abandoned correct one. The upper bound confirms how little room there is: picking *any* correct probe would add at most 12 points over the final answer, and mostly under 6 (Table 4 in `results/tables.md`), and an oracle is needed to find it.
 
 So the underthinking pattern (wrong traces switch a lot) is real, but the reverse inference fails. Switching does not mean the model *had* the answer and lost it. Mostly it means the model never found it.
 
@@ -129,14 +129,14 @@ If churn marks traces that never found the answer, it might still be useful for 
 
 | Model | AUC: length | AUC: switches | AUC: low final confidence | CV AUC: length + switches | Δ vs length alone [95% CI] |
 |---|---|---|---|---|---|
-| Qwen3-0.6B | 0.840 | 0.737 | 0.745 | 0.839 | +0.001 [−0.001, +0.003] |
-| Qwen3-1.7B | 0.883 | 0.812 | 0.755 | 0.884 | +0.005 [−0.002, +0.012] |
-| Qwen3-4B | 0.875 | 0.765 | 0.681 | 0.873 | +0.001 [−0.007, +0.010] |
-| R1-Distill-1.5B | 0.881 | 0.828 | 0.720 | 0.887 | +0.008 [+0.001, +0.015] |
+| Qwen3-0.6B | 0.840 | 0.737 | 0.744 | 0.839 | +0.001 [−0.001, +0.003] |
+| Qwen3-1.7B | 0.883 | 0.810 | 0.746 | 0.884 | +0.005 [−0.002, +0.012] |
+| Qwen3-4B | 0.875 | 0.765 | 0.682 | 0.873 | +0.001 [−0.007, +0.010] |
+| R1-Distill-1.5B | 0.881 | 0.829 | 0.730 | 0.887 | +0.008 [+0.001, +0.015] |
 
 ![How well each label-free signal flags a wrong final answer. Plain trace length is the strongest; adding switches barely helps.](figures/fig3_flags.png)
 
-Switching beats the model's own final-answer confidence for three models (paired AUC difference +0.06 [0.01, 0.11], +0.08 [0.01, 0.16] and +0.11 [0.07, 0.15]); for Qwen3-0.6B the two are tied (−0.01 [−0.04, +0.03]). But **simple trace length is better still**, and a cross-validated logistic model that adds switches to length gains at most 0.008 AUC (significant only for R1-Distill). Abstaining on the 10% longest traces would catch 30–59% of all errors. In these traces, churn is largely a proxy for length. The ordering survives when truncated traces are removed: on non-truncated traces, length still has the highest AUC (0.75, 0.77, 0.74, 0.79), above switches (0.66, 0.74, 0.66, 0.71). Ranking AUC alone does not describe an abstention policy; a full risk–coverage analysis is left for future work.
+Switching beats the model's own final-answer confidence for three models (paired AUC difference +0.06 [0.01, 0.12], +0.08 [0.01, 0.16] and +0.10 [0.06, 0.14]); for Qwen3-0.6B the two are tied (−0.01 [−0.04, +0.03]). But **simple trace length is better still**, and a cross-validated logistic model that adds switches to length gains at most 0.008 AUC (significant only for R1-Distill). Abstaining on the 10% longest traces would catch 30–59% of all errors. In these traces, churn is largely a proxy for length. The ordering survives when truncated traces are removed: on non-truncated traces, length still has the highest AUC (0.75, 0.77, 0.74, 0.79), above switches (0.66, 0.74, 0.66, 0.71). Ranking AUC alone does not describe an abstention policy; a full risk–coverage analysis is left for future work.
 
 # 6. Discussion
 
