@@ -48,7 +48,7 @@ This review covers five papers. For each one we give the citation, a short summa
 
 **Limitations.** Cost grows linearly with the number of samples. It needs answers that can be compared exactly, so it fits math and multiple choice better than open-ended text. It cannot help when the model is consistently wrong. It was designed for short CoT models, before long "thinking" traces.
 
-**How it relates to our work.** Trajectory voting is self-consistency moved **inside one trace**. The "samples" are the intermediate answers the model held at each probe, not independent generations. This removes the N-times cost. But the votes are not independent: later answers depend on earlier ones. We use time weighting to account for this, and we compare against standard multi-sample self-consistency where possible.
+**How it relates to our work.** Trajectory voting is self-consistency moved **inside one trace**. The "samples" are the intermediate answers the model held at each probe, not independent generations. This removes the N-times cost. But the votes are not independent: later answers depend on earlier ones. We use time weighting to account for this. We do not run a multi-sample self-consistency comparison: the traces have only two samples per problem, too few for a meaningful majority vote.
 
 ---
 
@@ -152,18 +152,20 @@ This review covers five papers. For each one we give the citation, a short summa
   note      = {arXiv:2203.11171}
 }
 
-@article{snell2024scaling,
+@inproceedings{snell2024scaling,
   title   = {Scaling {LLM} Test-Time Compute Optimally can be More Effective than Scaling Model Parameters},
   author  = {Snell, Charlie and Lee, Jaehoon and Xu, Kelvin and Kumar, Aviral},
-  journal = {arXiv preprint arXiv:2408.03314},
-  year    = {2024}
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year    = {2025},
+  note    = {arXiv:2408.03314}
 }
 
-@article{muennighoff2025s1,
+@inproceedings{muennighoff2025s1,
   title   = {s1: Simple test-time scaling},
   author  = {Muennighoff, Niklas and Yang, Zitong and Shi, Weijia and Li, Xiang Lisa and Fei-Fei, Li and Hajishirzi, Hannaneh and Zettlemoyer, Luke and Liang, Percy and Cand{\`e}s, Emmanuel and Hashimoto, Tatsunori},
-  journal = {arXiv preprint arXiv:2501.19393},
-  year    = {2025}
+  booktitle = {Proceedings of EMNLP},
+  year    = {2025},
+  note    = {arXiv:2501.19393}
 }
 
 @article{su2025between,
@@ -181,7 +183,7 @@ This review covers five papers. For each one we give the citation, a short summa
 }
 
 @misc{kapoor2026enough,
-  title        = {Enough},  % TODO: confirm full title and author list
+  title        = {Enough: How Much Do Small Reasoning Models Overthink, and Can a Churn-Adaptive Stopping Rule Fix It?},
   author       = {Kapoor, Vaibhav},
   year         = {2026},
   howpublished = {\url{https://github.com/TheVaibhavKapoor/enough-llm-overthinking}}
