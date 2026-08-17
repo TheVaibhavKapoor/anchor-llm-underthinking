@@ -86,6 +86,10 @@ def parse_trace(r: dict) -> dict:
     probes = [dict(p) for p in r["probes"]]
     natural = r.get("natural_answer")
     if natural is not None and not r.get("truncated", False):
+        if probes[-1]["ans"] is None or not equivalent(probes[-1]["ans"], natural):
+            # the forced probe's log-prob belongs to a different answer; the model committed to
+            # its natural answer on its own, so treat that answer as fully confident
+            probes[-1]["logp"] = 0.0
         probes[-1]["ans"] = natural
     answers = [p["ans"] for p in probes]
     gold = r["gold"]
