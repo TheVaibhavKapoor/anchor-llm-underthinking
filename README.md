@@ -42,11 +42,11 @@ We wrote down three hypotheses **before** running the analysis ([pre-registratio
 | Traces that held a wrong answer, then **recovered** | 66% | 76% | 73% | 71% |
 | Traces that held the right answer, then **abandoned** it | 5.6% | 2.6% | 1.7% | 5.0% |
 
-* ✅ **H1 holds.** Wrong traces switch answers 2–2.6× as often (AUC 0.70–0.82). Counting hesitation words ("wait", "hmm") does *not* separate them, except in R1-Distill.
+* ◐ **H1 partly holds.** Wrong traces switch answers 2–2.6× as often (AUC 0.70–0.82). Counting hesitation words ("wait", "hmm") does *not* separate them, except in R1-Distill. About half of hard traces hit the token limit, which inflates switching; on non-truncated traces the effect is weaker (AUC 0.61–0.68) but still there.
 * ❌ **H2 fails.** All four voting schemes are worse than the final answer on every model, by 4–12 points on hard problems. Every 95% CI excludes zero.
 * ❌ **H3 fails.** Voting only on high-churn traces still loses accuracy; cross-validation pushes the gate as far toward "never vote" as it can go.
-* 🔍 **Why:** small models revise a wrong answer into the right one **12–43 times as often** as they drop a right one. Early probes catch half-finished work, and voting brings those guesses back.
-* 🔍 **Exploratory:** answer churn is a good warning sign of a wrong answer, better than the model's own confidence. But **plain thinking length is better still** (AUC 0.84–0.88), and adding churn on top gains ≤ 0.008 AUC.
+* 🔍 **Why:** a trace that held a wrong answer ends right **70–90%** of the time; one that held the right answer ends wrong only **1.8–7.2%** of the time. Early probes catch half-finished work, and voting brings those guesses back.
+* 🔍 **Exploratory:** answer churn is a good warning sign of a wrong answer, better than the model's own confidence for three of four models (tied for Qwen3-0.6B). But **plain thinking length is better still** (AUC 0.84–0.88), and adding churn on top gains ≤ 0.008 AUC.
 
 **Takeaway for practitioners:** don't vote over one trace's intermediate answers. If you want a cheap "this might be wrong" flag for a small reasoning model, start with thinking length.
 
