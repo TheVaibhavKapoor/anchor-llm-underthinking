@@ -12,7 +12,7 @@
   <a href="paper/PREREGISTRATION.md"><img alt="Pre-registered" src="https://img.shields.io/badge/hypotheses-pre--registered-E76F51"></a>
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0E1B2E">
   <img alt="Python" src="https://img.shields.io/badge/python-3.10%2B-1F3A5F">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-9%20passing-2EA043">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-11%20passing-2EA043">
 </p>
 
 <p align="center">
@@ -21,6 +21,18 @@
 </p>
 
 ---
+
+## Use it now: send only the hard requests to the big model
+
+The paper's fix (voting) failed, but its warning sign works: long thinking means a likely wrong answer. `anchor-cascade` lets a small reasoning model answer under a length cap and escalates to a bigger model only when the cap is hit. You fit the cap without labels, from your own prompts and a target escalation rate.
+
+```bash
+anchor-cascade collect prompts.txt --small Qwen/Qwen3-1.7B --small-url http://localhost:8000/v1
+anchor-cascade fit lengths.jsonl --rate 0.2
+anchor-cascade run "question" --small ... --big Qwen/Qwen3-4B --big-url http://localhost:8001/v1
+```
+
+On the public traces (exploratory, held-out folds), escalating 20% of problems to Qwen3-4B recovered **51–81% of the 4B's accuracy gain** while the 4B processed **56–60% fewer tokens**. That beat random escalation by 3–6 points (all CIs above 0) and low-confidence escalation on every model. The small models think about as long as the 4B, so the saving comes from cheaper tokens, not fewer. Details and the measured vs not-measured split: [`setup/README.md`](setup/README.md). Agents follow [`AGENTS.md`](AGENTS.md).
 
 ## The problem: underthinking
 
@@ -85,7 +97,7 @@ acc = select.correct(ts, select.vote_time(ts)).mean()    # try any selector
 git clone https://github.com/TheVaibhavKapoor/anchor-llm-underthinking
 cd anchor-llm-underthinking
 pip install -r requirements.txt
-python -m pytest -q tests                  # 9 tests
+python -m pytest -q tests                  # 11 tests
 python scripts/run_experiments.py          # downloads the traces, writes results/results.json
 python scripts/make_figures.py             # paper/figures/*.png and results/tables.md
 ```
