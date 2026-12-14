@@ -11,5 +11,8 @@ keywords = ["llm", "reasoning", "underthinking", "self-consistency", "answer-sel
 [project.optional-dependencies]
 dev = ["pytest>=8", "matplotlib>=3.8"]
 
+[project.scripts]
+anchor-cascade = "anchor.cascade:main"
+
 [tool.setuptools]
 packages = ["anchor"]
